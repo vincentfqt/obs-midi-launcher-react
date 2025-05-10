@@ -20,7 +20,7 @@ Ce projet est une application React permettant de contrôler OBS Studio via des 
 ### Cloner le dépôt
 
 ```bash
-git clone https://github.com/votre-utilisateur/obs-midi-launcher-react.git
+git clone https://github.com/vincentfqt/obs-midi-launcher-react.git
 cd obs-midi-launcher-react
 ```
 
