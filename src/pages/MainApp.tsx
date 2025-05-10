@@ -109,78 +109,96 @@ export const MainApp: React.FC = () => {
 
   return (
     <div className="min-h-screen bg-gray-950 text-gray-100 font-sans">
-      <h1 className="text-3xl font-bold text-center my-8">OBS MIDI Launcher</h1>
-      <ObsConnectionPanel
-        connected={connected}
-        url={obsCred.url}
-        password={obsCred.password}
-        setUrl={obsCred.setUrl}
-        setPassword={obsCred.setPassword}
-        onConnect={handleObsConnect}
-        onDisconnect={disconnect}
-        loading={obsLoading}
-      />
-      <ObsScenesPanel
-        scenes={scenes}
-        mappings={mappings}
-        editMode={editMode}
-        setEditMode={setEditMode}
-        setAssignMode={setAssignMode}
-        changeScene={changeScene}
-      />
-      <section className="max-w-xl mx-auto mb-8 p-6 bg-gray-900 rounded-lg shadow">
-        <h2 className="text-xl font-semibold mb-2">Appareil MIDI</h2>
-        {!midiReady && (
-          <button
-            className="px-4 py-2 bg-green-600 hover:bg-green-700 rounded text-white font-semibold mb-2"
-            onClick={requestMidiAccess}
-          >
-            Activer le MIDI
-          </button>
-        )}
-        {midiError && <div className="text-red-400 mb-2">{midiError}</div>}
-        {midiReady && (
-          <MidiDeviceSelector
-            devices={inputs}
-            selected={selectedInput}
-            onSelect={setSelectedInput}
-          />
-        )}
-      </section>
-      <AudioSamplesPanel
-        samples={samples}
-        mappings={mappings}
-        onSampleUpload={handleSampleUpload}
-        onSampleReplace={replaceSample}
-        setAssignMode={setAssignMode}
-        sampleEditMode={sampleEditMode}
-        setSampleEditMode={setSampleEditMode}
-        playSample={playSample}
-        pauseSample={pauseSample}
-        stopSample={stopSample}
-        playing={playing}
-      />
-      <MidiMappingsTable
-        mappings={mappings}
-        loading={loading}
-        onEdit={setEditMapping}
-        onRemove={removeMapping}
-      />
-      <EditMappingModal
-        mapping={editMapping}
-        onSave={(mapping) => {
-          saveMapping(mapping);
-          setEditMapping(null);
-        }}
-        onClose={() => setEditMapping(null)}
-      />
-      <MidiAssignPrompt
-        show={
-          (assignMode?.type === "scene" && editMode) ||
-          (assignMode?.type === "sample" && sampleEditMode)
-        }
-      />
-      <audio style={{ display: "none" }} />
+      <div className="w-full mx-auto px-2 md:px-6 lg:px-12 xl:px-0 max-w-7xl">
+        <h1 className="text-3xl font-bold text-center my-8">
+          OBS MIDI Launcher
+        </h1>
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
+          {/* Colonne principale (scènes + samples) */}
+          <div className="lg:col-span-8 flex flex-col gap-6">
+            <section className="w-full bg-gray-900 rounded-lg shadow p-6 flex flex-col gap-6 min-w-0">
+              <ObsConnectionPanel
+                connected={connected}
+                url={obsCred.url}
+                password={obsCred.password}
+                setUrl={obsCred.setUrl}
+                setPassword={obsCred.setPassword}
+                onConnect={handleObsConnect}
+                onDisconnect={disconnect}
+                loading={obsLoading}
+              />
+              <ObsScenesPanel
+                scenes={scenes}
+                mappings={mappings}
+                editMode={editMode}
+                setEditMode={setEditMode}
+                setAssignMode={setAssignMode}
+                changeScene={changeScene}
+              />
+              <AudioSamplesPanel
+                samples={samples}
+                mappings={mappings}
+                onSampleUpload={handleSampleUpload}
+                onSampleReplace={replaceSample}
+                setAssignMode={setAssignMode}
+                sampleEditMode={sampleEditMode}
+                setSampleEditMode={setSampleEditMode}
+                playSample={playSample}
+                pauseSample={pauseSample}
+                stopSample={stopSample}
+                playing={playing}
+              />
+            </section>
+          </div>
+          {/* Colonne latérale (MIDI, mappings) */}
+          <div className="lg:col-span-4 flex flex-col gap-6">
+            <section className="w-full bg-gray-900 rounded-lg shadow p-6 min-w-0">
+              <h2 className="text-xl font-semibold mb-2">Appareil MIDI</h2>
+              {!midiReady && (
+                <button
+                  className="px-4 py-2 bg-green-600 hover:bg-green-700 rounded text-white font-semibold mb-2"
+                  onClick={requestMidiAccess}
+                >
+                  Activer le MIDI
+                </button>
+              )}
+              {midiError && (
+                <div className="text-red-400 mb-2">{midiError}</div>
+              )}
+              {midiReady && (
+                <MidiDeviceSelector
+                  devices={inputs}
+                  selected={selectedInput}
+                  onSelect={setSelectedInput}
+                />
+              )}
+            </section>
+            <section className="w-full bg-gray-900 rounded-lg shadow p-6 min-w-0">
+              <MidiMappingsTable
+                mappings={mappings}
+                loading={loading}
+                onEdit={setEditMapping}
+                onRemove={removeMapping}
+              />
+            </section>
+          </div>
+        </div>
+        <EditMappingModal
+          mapping={editMapping}
+          onSave={(mapping) => {
+            saveMapping(mapping);
+            setEditMapping(null);
+          }}
+          onClose={() => setEditMapping(null)}
+        />
+        <MidiAssignPrompt
+          show={
+            (assignMode?.type === "scene" && editMode) ||
+            (assignMode?.type === "sample" && sampleEditMode)
+          }
+        />
+        <audio style={{ display: "none" }} />
+      </div>
     </div>
   );
 };
