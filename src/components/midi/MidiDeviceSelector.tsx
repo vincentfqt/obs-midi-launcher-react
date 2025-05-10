@@ -1,5 +1,5 @@
 import React from "react";
-import type { MidiDevice } from "../libs/midi";
+import type { MidiDevice } from "../../libs/midi";
 
 interface MidiDeviceSelectorProps {
   devices: MidiDevice[];
