@@ -1,16 +1,16 @@
-import React, { useCallback, useState } from "react";
-import { MidiDeviceSelector } from "../components/midi/MidiDeviceSelector";
-import { ObsScenesPanel } from "../components/obs/ObsScenesPanel";
-import { ObsConnectionPanel } from "../components/obs/ObsConnectionPanel";
+import React, { useCallback, useState, useEffect } from "react";
 import { AudioSamplesPanel } from "../components/audio/AudioSamplesPanel";
-import { MidiMappingsTable } from "../components/midi/MidiMappingsTable";
 import { EditMappingModal } from "../components/mapping/EditMappingModal";
 import { MidiAssignPrompt } from "../components/midi/MidiAssignPrompt";
-import { useAudioSamples } from "../hooks/useAudioSamples";
-import { useMidi } from "../hooks/useMidi";
-import { useObs } from "../hooks/useObs";
-import { useObsCredentials } from "../hooks/useObsCredentials";
-import { useMidiMappings } from "../hooks/useMidiMappings";
+import { MidiDeviceSelector } from "../components/midi/MidiDeviceSelector";
+import { MidiMappingsTable } from "../components/midi/MidiMappingsTable";
+import { ObsConnectionPanel } from "../components/obs/ObsConnectionPanel";
+import { ObsScenesPanel } from "../components/obs/ObsScenesPanel";
+import { useAudioSamples } from "../hooks/audio/useAudioSamples";
+import { useMidi } from "../hooks/midi/useMidi";
+import { useMidiMappings } from "../hooks/midi/useMidiMappings";
+import { useObs } from "../hooks/obs/useObs";
+import { useObsCredentials } from "../hooks/obs/useObsCredentials";
 import type { MidiMapping } from "../libs/midiMappingDbClient";
 
 export const MainApp: React.FC = () => {
@@ -21,6 +21,7 @@ export const MainApp: React.FC = () => {
   }>(null);
   const [editMode, setEditMode] = useState(false);
   const [editMapping, setEditMapping] = useState<MidiMapping | null>(null);
+  const [sampleEditMode, setSampleEditMode] = useState(false);
   const midiHook = useMidi((_deviceId, data) => {
     const note = data[1];
     if (assignMode) {
@@ -76,18 +77,25 @@ export const MainApp: React.FC = () => {
   );
 
   // Fermer la popup d'assignation si on quitte le mode édition
-  React.useEffect(() => {
+  useEffect(() => {
     if (!editMode && assignMode) {
       setAssignMode(null);
     }
   }, [editMode, assignMode]);
 
-  // Désactive l'écoute MIDI lors de la déconnexion OBS
-  React.useEffect(() => {
+  // Désactive l'assignation MIDI lors de la déconnexion OBS
+  useEffect(() => {
     if (!connected && midiReady && selectedInput && midiRef.current) {
       midiRef.current.onMidiMessage(selectedInput, undefined);
     }
   }, [connected, midiReady, selectedInput, midiRef]);
+
+  // Désactive l'assignation sample si on quitte le mode édition
+  useEffect(() => {
+    if (!sampleEditMode && assignMode?.type === "sample") {
+      setAssignMode(null);
+    }
+  }, [sampleEditMode, assignMode]);
 
   return (
     <div className="min-h-screen bg-gray-950 text-gray-100 font-sans">
@@ -134,6 +142,8 @@ export const MainApp: React.FC = () => {
         mappings={mappings}
         onSampleUpload={handleSampleUpload}
         setAssignMode={setAssignMode}
+        sampleEditMode={sampleEditMode}
+        setSampleEditMode={setSampleEditMode}
       />
       <MidiMappingsTable
         mappings={mappings}
