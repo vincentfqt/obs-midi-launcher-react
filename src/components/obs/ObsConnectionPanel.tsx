@@ -25,7 +25,7 @@ export const ObsConnectionPanel: React.FC<ObsConnectionPanelProps> = ({
   error,
 }) => (
   <section className="max-w-xl mx-auto mb-8 p-6 bg-gray-900 rounded-lg shadow flex items-center justify-between">
-    <div>
+    <div className="flex flex-col items-center">
       <h2 className="text-xl font-semibold mb-2">Connexion OBS</h2>
       {!connected ? (
         <ObsConnectForm
