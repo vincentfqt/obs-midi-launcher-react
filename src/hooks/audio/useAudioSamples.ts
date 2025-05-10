@@ -1,19 +1,106 @@
-import { useRef, useState } from "react";
+import { useRef, useState, useEffect } from "react";
+
+const SAMPLES_STORAGE_KEY = "audio_samples_list";
+
+export interface AudioSample {
+  name: string;
+  type: string;
+  file: File;
+  missing: boolean;
+}
 
 export function useAudioSamples() {
-  const [samples, setSamples] = useState<File[]>([]);
+  const [samples, setSamples] = useState<AudioSample[]>([]);
   const audioRef = useRef<HTMLAudioElement | null>(null);
+  const [playing, setPlaying] = useState<string | null>(null);
+
+  // Charger la liste des samples depuis le localStorage au démarrage
+  useEffect(() => {
+    const saved = localStorage.getItem(SAMPLES_STORAGE_KEY);
+    if (saved) {
+      try {
+        const filesMeta = JSON.parse(saved) as { name: string; type: string }[];
+        setSamples(
+          filesMeta.map((meta) => ({
+            name: meta.name,
+            type: meta.type,
+            file: new File([], meta.name, { type: meta.type }),
+            missing: true,
+          }))
+        );
+      } catch {
+        // Erreur de parsing JSON ou format inattendu, on ignore et on ne restaure rien
+      }
+    }
+  }, []);
+
+  // Sauvegarder la liste des samples (métadonnées) à chaque ajout
+  useEffect(() => {
+    if (samples.length > 0) {
+      const meta = samples.map((s) => ({ name: s.name, type: s.type }));
+      localStorage.setItem(SAMPLES_STORAGE_KEY, JSON.stringify(meta));
+    }
+  }, [samples]);
 
   const addSample = (file: File) => {
-    setSamples((prev) => [...prev, file]);
+    setSamples((prev) => [
+      ...prev,
+      { name: file.name, type: file.type, file, missing: false },
+    ]);
   };
 
-  const playSample = (file: File) => {
+  // Remplacer le fichier d'un sample manquant
+  const replaceSample = (name: string, file: File) => {
+    setSamples((prev) =>
+      prev.map((s) =>
+        s.name === name ? { ...s, file, missing: false, type: file.type } : s
+      )
+    );
+  };
+
+  const playSample = (sample: AudioSample) => {
+    if (sample.missing) return; // Ne rien faire si le fichier est manquant
     if (audioRef.current) {
-      audioRef.current.src = URL.createObjectURL(file);
-      audioRef.current.play();
+      if (playing === sample.name && audioRef.current.src) {
+        audioRef.current.play();
+      } else {
+        audioRef.current.src = URL.createObjectURL(sample.file);
+        audioRef.current.play();
+      }
+      setPlaying(sample.name);
     }
   };
 
-  return { samples, addSample, playSample, audioRef };
+  const pauseSample = () => {
+    if (audioRef.current) {
+      audioRef.current.pause();
+    }
+  };
+
+  const stopSample = () => {
+    if (audioRef.current) {
+      audioRef.current.pause();
+      audioRef.current.currentTime = 0;
+      setPlaying(null);
+    }
+  };
+
+  const setupEndedListener = () => {
+    if (!audioRef.current) return;
+    const onEnded = () => setPlaying(null);
+    audioRef.current.addEventListener("ended", onEnded);
+    return () => audioRef.current?.removeEventListener("ended", onEnded);
+  };
+
+  return {
+    samples,
+    addSample,
+    replaceSample,
+    playSample,
+    pauseSample,
+    stopSample,
+    playing,
+    audioRef,
+    setupEndedListener,
+  };
 }
