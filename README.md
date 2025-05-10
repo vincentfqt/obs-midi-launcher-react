@@ -1,54 +1,76 @@
-# React + TypeScript + Vite
+# OBS MIDI Launcher React
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+Ce projet est une application React permettant de contrôler OBS Studio via des messages MIDI. Il facilite l'automatisation de scènes, de sources et d'autres actions dans OBS à l'aide de contrôleurs MIDI.
 
-Currently, two official plugins are available:
+## Fonctionnalités
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Babel](https://babeljs.io/) for Fast Refresh
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/) for Fast Refresh
+- **Détection et gestion des périphériques MIDI**
+- **Contrôle des scènes et sources OBS**
+- **Interface utilisateur intuitive**
+- **Configuration personnalisable des raccourcis MIDI**
 
-## Expanding the ESLint configuration
+## Prérequis
 
-If you are developing a production application, we recommend updating the configuration to enable type-aware lint rules:
+- [Node.js](https://nodejs.org/) (version recommandée : >= 18)
+- [OBS Studio](https://obsproject.com/) avec le plugin [obs-websocket](https://github.com/obsproject/obs-websocket)
+- Un contrôleur MIDI compatible
 
-```js
-export default tseslint.config({
-  extends: [
-    // Remove ...tseslint.configs.recommended and replace with this
-    ...tseslint.configs.recommendedTypeChecked,
-    // Alternatively, use this for stricter rules
-    ...tseslint.configs.strictTypeChecked,
-    // Optionally, add this for stylistic rules
-    ...tseslint.configs.stylisticTypeChecked,
-  ],
-  languageOptions: {
-    // other options...
-    parserOptions: {
-      project: ['./tsconfig.node.json', './tsconfig.app.json'],
-      tsconfigRootDir: import.meta.dirname,
-    },
-  },
-})
+## Installation
+
+### Cloner le dépôt
+
+```bash
+git clone https://github.com/votre-utilisateur/obs-midi-launcher-react.git
+cd obs-midi-launcher-react
 ```
 
-You can also install [eslint-plugin-react-x](https://github.com/Rel1cx/eslint-react/tree/main/packages/plugins/eslint-plugin-react-x) and [eslint-plugin-react-dom](https://github.com/Rel1cx/eslint-react/tree/main/packages/plugins/eslint-plugin-react-dom) for React-specific lint rules:
+### Installer les dépendances
 
-```js
-// eslint.config.js
-import reactX from 'eslint-plugin-react-x'
-import reactDom from 'eslint-plugin-react-dom'
-
-export default tseslint.config({
-  plugins: {
-    // Add the react-x and react-dom plugins
-    'react-x': reactX,
-    'react-dom': reactDom,
-  },
-  rules: {
-    // other rules...
-    // Enable its recommended typescript rules
-    ...reactX.configs['recommended-typescript'].rules,
-    ...reactDom.configs.recommended.rules,
-  },
-})
+```bash
+npm install
 ```
+
+ou
+
+```bash
+pnpm install
+```
+
+## Lancement de l'application
+
+```bash
+npm run dev
+```
+
+ou
+
+```bash
+pnpm run dev
+```
+
+L'application sera accessible sur [http://localhost:5173](http://localhost:5173).
+
+## Configuration
+
+1. **OBS WebSocket**
+
+- Activez le plugin obs-websocket dans OBS Studio.
+- Notez l'adresse et le port (par défaut : `ws://localhost:4455`).
+- Configurez un mot de passe sécurisé dans OBS.
+
+2. **Connexion MIDI**
+
+- Branchez votre contrôleur MIDI.
+- Sélectionnez-le dans l'interface de l'application.
+
+3. **Assignation des actions**
+
+- A l'aide du bouton d'édition, Associez des notes ou contrôleurs MIDI à des actions OBS (changement de scène, activation de source, etc.).
+
+## Licence
+
+Ce projet est sous licence MIT.
+
+---
+
+_Ce document a été rédigé pour ce projet et ne reprend pas de documentation publique existante._
