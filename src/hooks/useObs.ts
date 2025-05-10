@@ -15,12 +15,19 @@ export function useObs() {
     setConnected(true);
     // Récupération des scènes OBS
     const { scenes } = await obs.current!.sendRequest("GetSceneList");
-    setScenes(scenes.map((s: any) => s.sceneName));
+    // Typage explicite pour scenes
+    setScenes((scenes as Array<{ sceneName: string }>).map((s) => s.sceneName));
+  };
+
+  const disconnect = async () => {
+    await obs.current?.disconnect();
+    setConnected(false);
+    setScenes([]);
   };
 
   const changeScene = async (sceneName: string) => {
     await obs.current?.sendRequest("SetCurrentProgramScene", { sceneName });
   };
 
-  return { connect, connected, scenes, changeScene };
+  return { connect, connected, scenes, changeScene, disconnect };
 }
