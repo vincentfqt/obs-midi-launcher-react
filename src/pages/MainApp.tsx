@@ -25,6 +25,8 @@ export const MainApp: React.FC = () => {
   const midiHook = useMidi((_deviceId, data) => {
     const note = data[1];
     if (assignMode) {
+      // Correction : n'autoriser l'assignation sample que si sampleEditMode est actif
+      if (assignMode.type === "sample" && !sampleEditMode) return;
       saveMapping({
         midiKey: String(note),
         actionType: assignMode.type,
@@ -64,7 +66,15 @@ export const MainApp: React.FC = () => {
     setObsLoading(false);
   };
 
-  const { samples, addSample, playSample, audioRef } = useAudioSamples();
+  const {
+    samples,
+    addSample,
+    replaceSample,
+    playSample,
+    pauseSample,
+    stopSample,
+    playing,
+  } = useAudioSamples();
 
   // Gestion de l'upload de samples
   const handleSampleUpload = useCallback(
@@ -141,9 +151,14 @@ export const MainApp: React.FC = () => {
         samples={samples}
         mappings={mappings}
         onSampleUpload={handleSampleUpload}
+        onSampleReplace={replaceSample}
         setAssignMode={setAssignMode}
         sampleEditMode={sampleEditMode}
         setSampleEditMode={setSampleEditMode}
+        playSample={playSample}
+        pauseSample={pauseSample}
+        stopSample={stopSample}
+        playing={playing}
       />
       <MidiMappingsTable
         mappings={mappings}
@@ -159,8 +174,13 @@ export const MainApp: React.FC = () => {
         }}
         onClose={() => setEditMapping(null)}
       />
-      <MidiAssignPrompt show={!!assignMode} />
-      <audio ref={audioRef} style={{ display: "none" }} />
+      <MidiAssignPrompt
+        show={
+          (assignMode?.type === "scene" && editMode) ||
+          (assignMode?.type === "sample" && sampleEditMode)
+        }
+      />
+      <audio style={{ display: "none" }} />
     </div>
   );
 };
