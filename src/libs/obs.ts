@@ -1,10 +1,49 @@
 // Bibliothèque pour gérer la connexion à OBS via obs-websocket-js
 // src/libs/obs.ts
 
-import OBSWebSocket, {
-  OBSRequestTypes,
-  OBSResponseTypes,
-} from "obs-websocket-js";
+import OBSWebSocket from "obs-websocket-js";
+
+// Liste des events connus d'obs-websocket-js v5 (extrait de la doc officielle)
+type ObsEvent =
+  | "ConnectionOpened"
+  | "ConnectionClosed"
+  | "ConnectionError"
+  | "Hello"
+  | "Identified"
+  | "CurrentSceneCollectionChanging"
+  | "CurrentSceneCollectionChanged"
+  | "SceneCollectionListChanged"
+  | "CurrentProfileChanging"
+  | "CurrentProfileChanged"
+  | "ProfileListChanged"
+  | "SceneCreated"
+  | "SceneRemoved"
+  | "SceneNameChanged"
+  | "CurrentProgramSceneChanged"
+  | "CurrentPreviewSceneChanged"
+  | "SceneListChanged"
+  | "InputCreated"
+  | "InputRemoved"
+  | "InputNameChanged"
+  | "InputActiveStateChanged"
+  | "InputShowStateChanged"
+  | "InputMuteStateChanged"
+  | "InputVolumeChanged"
+  | "InputAudioBalanceChanged"
+  | "InputAudioSyncOffsetChanged"
+  | "InputAudioTracksChanged"
+  | "InputAudioMonitorTypeChanged"
+  | "InputVolumeMeters"
+  | "InputSettingsChanged"
+  | "StreamStateChanged"
+  | "RecordStateChanged"
+  | "ReplayBufferStateChanged"
+  | "VirtualcamStateChanged"
+  | "ReplayBufferSaved"
+  | "MediaInputPlaybackStarted"
+  | "MediaInputPlaybackEnded"
+  | "MediaInputActionTriggered"
+  | "CustomEvent";
 
 export class ObsController {
   private obs: OBSWebSocket;
@@ -26,16 +65,21 @@ export class ObsController {
     this.connected = false;
   }
 
-  async sendRequest<T extends keyof OBSRequestTypes>(
-    requestType: T,
-    requestData?: OBSRequestTypes[T]
-  ): Promise<OBSResponseTypes[T]> {
+  async sendRequest(
+    requestType: string,
+    requestData?: Record<string, unknown>
+  ): Promise<unknown> {
     if (!this.connected) throw new Error("OBS non connecté");
-    // @ts-ignore
+    // @ts-expect-error: obs-websocket-js ne fournit pas de typage générique pour call(requestType, requestData)
     return this.obs.call(requestType, requestData);
   }
 
-  on(event: string, callback: (...args: any[]) => void): void {
-    this.obs.on(event, callback);
+  on(event: ObsEvent, callback: (...args: unknown[]) => void): void {
+    // Adapt callback signature to match obs-websocket-js event signature
+    this.obs.on(event, (...args: unknown[]) => {
+      if (args !== undefined) {
+        callback(...args);
+      }
+    });
   }
 }
