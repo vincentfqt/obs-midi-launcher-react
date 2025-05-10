@@ -1,7 +1,9 @@
 // Gestion de la persistance des mappings MIDI <-> actions dans une base SQLite côté navigateur avec sql.js
 // src/libs/midiMappingDbClient.ts
 
-import initSqlJs, { Database, SqlJsStatic } from "sql.js";
+import initSqlJs from "sql.js";
+// Importation des types uniquement pour TypeScript
+import type { Database, SqlJsStatic } from "sql.js";
 
 export type MidiMapping = {
   id?: number;
@@ -16,14 +18,17 @@ let db: Database | null = null;
 async function getDb(): Promise<Database> {
   if (!SQL) {
     SQL = await initSqlJs({
-      locateFile: (file) => `https://sql.js.org/dist/${file}`,
+      locateFile: (file: string) => `https://sql.js.org/dist/${file}`,
     });
   }
   if (!db) {
     const saved = localStorage.getItem("midi_mappings_db");
     db = saved
-      ? new SQL.Database(Uint8Array.from(atob(saved), (c) => c.charCodeAt(0)))
+      ? new SQL.Database(
+          Uint8Array.from(atob(saved), (c: string) => c.charCodeAt(0))
+        )
       : new SQL.Database();
+    if (!db) throw new Error("La base de données n'a pas pu être initialisée.");
     db.exec(`CREATE TABLE IF NOT EXISTS midi_mappings (
       id INTEGER PRIMARY KEY AUTOINCREMENT,
       midiKey TEXT NOT NULL,
@@ -31,16 +36,24 @@ async function getDb(): Promise<Database> {
       actionValue TEXT NOT NULL
     )`);
   }
+  if (!db) throw new Error("La base de données n'a pas pu être initialisée.");
   return db;
 }
 
 function saveDb() {
   if (db) {
     const data = db.export();
-    localStorage.setItem(
-      "midi_mappings_db",
-      btoa(String.fromCharCode(...data))
-    );
+    // Correction : String.fromCharCode(...data) peut dépasser la taille max d'un argument
+    // On découpe en chunks pour éviter RangeError
+    let str = "";
+    const chunkSize = 0x8000;
+    for (let i = 0; i < data.length; i += chunkSize) {
+      str += String.fromCharCode.apply(
+        null,
+        Array.from(data.slice(i, i + chunkSize))
+      );
+    }
+    localStorage.setItem("midi_mappings_db", btoa(str));
   }
 }
 
@@ -48,12 +61,20 @@ export async function getAllMappings(): Promise<MidiMapping[]> {
   const db = await getDb();
   const res = db.exec("SELECT * FROM midi_mappings");
   if (!res[0]) return [];
-  return res[0].values.map(([id, midiKey, actionType, actionValue]) => ({
-    id: id as number,
-    midiKey: midiKey as string,
-    actionType: actionType as "scene" | "sample",
-    actionValue: actionValue as string,
-  }));
+  return res[0].values.map((row: unknown[]) => {
+    const [id, midiKey, actionType, actionValue] = row as [
+      number,
+      string,
+      "scene" | "sample",
+      string
+    ];
+    return {
+      id,
+      midiKey,
+      actionType,
+      actionValue,
+    };
+  });
 }
 
 export async function addOrUpdateMapping(mapping: MidiMapping): Promise<void> {

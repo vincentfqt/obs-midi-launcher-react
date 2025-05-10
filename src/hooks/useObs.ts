@@ -1,10 +1,10 @@
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import { ObsController } from "../libs/obs";
 
 export function useObs() {
-  const obs = useRef<ObsController>();
-  const [connected, setConnected] = React.useState(false);
-  const [scenes, setScenes] = React.useState<string[]>([]);
+  const obs = useRef<ObsController | null>(null);
+  const [connected, setConnected] = useState(false);
+  const [scenes, setScenes] = useState<string[]>([]);
 
   useEffect(() => {
     obs.current = new ObsController();

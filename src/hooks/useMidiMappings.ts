@@ -3,8 +3,8 @@ import {
   getAllMappings,
   addOrUpdateMapping,
   deleteMapping,
-  MidiMapping,
 } from "../libs/midiMappingDbClient";
+import type { MidiMapping } from "../libs/midiMappingDbClient";
 
 export function useMidiMappings() {
   const [mappings, setMappings] = useState<MidiMapping[]>([]);
