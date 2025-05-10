@@ -7,6 +7,7 @@ interface ObsConnectFormProps {
   setPassword: (pwd: string) => void;
   onConnect: () => void;
   loading?: boolean;
+  error?: string | null;
 }
 
 export const ObsConnectForm: React.FC<ObsConnectFormProps> = ({
@@ -16,6 +17,7 @@ export const ObsConnectForm: React.FC<ObsConnectFormProps> = ({
   setPassword,
   onConnect,
   loading,
+  error,
 }) => (
   <form
     className="flex flex-col gap-3"
@@ -47,10 +49,15 @@ export const ObsConnectForm: React.FC<ObsConnectFormProps> = ({
     </label>
     <button
       type="submit"
-      className="px-4 py-2 bg-blue-600 hover:bg-blue-700 rounded text-white font-semibold mt-2"
+      className={`px-4 py-2 rounded text-white font-semibold mt-2 transition-colors duration-150 ${
+        loading ? "bg-blue-400" : "bg-blue-600 hover:bg-blue-700"
+      }`}
       disabled={loading}
     >
       {loading ? "Connexion..." : "Se connecter à OBS"}
     </button>
+    {error && (
+      <div className="mt-2 text-red-400 text-sm font-semibold">{error}</div>
+    )}
   </form>
 );

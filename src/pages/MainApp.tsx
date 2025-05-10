@@ -22,6 +22,7 @@ export const MainApp: React.FC = () => {
   const [editMode, setEditMode] = useState(false);
   const [editMapping, setEditMapping] = useState<MidiMapping | null>(null);
   const [sampleEditMode, setSampleEditMode] = useState(false);
+  const [obsError, setObsError] = useState<string | null>(null);
   const midiHook = useMidi((_deviceId, data) => {
     const note = data[1];
     if (assignMode) {
@@ -58,11 +59,18 @@ export const MainApp: React.FC = () => {
   const [obsLoading, setObsLoading] = useState(false);
   const { connect, connected, scenes, changeScene, disconnect } = useObs();
 
-  // Nouvelle fonction de connexion OBS avec mémorisation
+  // Nouvelle fonction de connexion OBS avec gestion d'erreur
   const handleObsConnect = async () => {
     setObsLoading(true);
+    setObsError(null);
     obsCred.saveCredentials(obsCred.url, obsCred.password);
-    await connect(obsCred.url, obsCred.password);
+    try {
+      await connect(obsCred.url, obsCred.password);
+    } catch (e: any) {
+      setObsError(
+        "Connexion à OBS impossible : vérifiez l'adresse ou le mot de passe."
+      );
+    }
     setObsLoading(false);
   };
 
@@ -126,6 +134,7 @@ export const MainApp: React.FC = () => {
                 onConnect={handleObsConnect}
                 onDisconnect={disconnect}
                 loading={obsLoading}
+                error={obsError}
               />
               <ObsScenesPanel
                 scenes={scenes}

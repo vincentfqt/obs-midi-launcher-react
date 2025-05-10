@@ -10,6 +10,7 @@ interface ObsConnectionPanelProps {
   onConnect: () => Promise<void>;
   onDisconnect: () => Promise<void>;
   loading: boolean;
+  error?: string | null;
 }
 
 export const ObsConnectionPanel: React.FC<ObsConnectionPanelProps> = ({
@@ -21,6 +22,7 @@ export const ObsConnectionPanel: React.FC<ObsConnectionPanelProps> = ({
   onConnect,
   onDisconnect,
   loading,
+  error,
 }) => (
   <section className="max-w-xl mx-auto mb-8 p-6 bg-gray-900 rounded-lg shadow flex items-center justify-between">
     <div>
@@ -33,6 +35,7 @@ export const ObsConnectionPanel: React.FC<ObsConnectionPanelProps> = ({
           setPassword={setPassword}
           onConnect={onConnect}
           loading={loading}
+          error={error}
         />
       ) : (
         <button
