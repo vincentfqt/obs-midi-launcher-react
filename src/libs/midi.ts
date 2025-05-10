@@ -40,14 +40,14 @@ export class MidiController {
 
   onMidiMessage(
     deviceId: string,
-    callback: (event: WebMidi.MIDIMessageEvent) => void
+    callback?: (event: MIDIMessageEvent) => void
   ): void {
     if (!this.midiAccess) return;
     const input = Array.from(this.midiAccess.inputs.values()).find(
       (i) => i.id === deviceId
     );
     if (input) {
-      input.onmidimessage = callback;
+      input.onmidimessage = callback || null;
     }
   }
 
