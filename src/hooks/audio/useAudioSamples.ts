@@ -39,6 +39,9 @@ export function useAudioSamples() {
     if (samples.length > 0) {
       const meta = samples.map((s) => ({ name: s.name, type: s.type }));
       localStorage.setItem(SAMPLES_STORAGE_KEY, JSON.stringify(meta));
+    } else {
+      // Si plus aucun sample, on vide le localStorage
+      localStorage.removeItem(SAMPLES_STORAGE_KEY);
     }
   }, [samples]);
 
@@ -56,6 +59,25 @@ export function useAudioSamples() {
         s.name === name ? { ...s, file, missing: false, type: file.type } : s
       )
     );
+  };
+
+  // Suppression d'un sample
+  const removeSample = (name: string) => {
+    setSamples((prev) => prev.filter((s) => s.name !== name));
+    // Met à jour le localStorage
+    const saved = localStorage.getItem(SAMPLES_STORAGE_KEY);
+    if (saved) {
+      try {
+        const filesMeta = JSON.parse(saved) as { name: string; type: string }[];
+        const filtered = filesMeta.filter((meta) => meta.name !== name);
+        localStorage.setItem(SAMPLES_STORAGE_KEY, JSON.stringify(filtered));
+      } catch {
+        // TODO useAudioSamples: Gérer l'erreur de parsing JSON
+        console.error(
+          "Erreur de parsing JSON lors de la suppression du sample"
+        );
+      }
+    }
   };
 
   const playSample = (sample: AudioSample) => {
@@ -96,6 +118,7 @@ export function useAudioSamples() {
     samples,
     addSample,
     replaceSample,
+    removeSample,
     playSample,
     pauseSample,
     stopSample,

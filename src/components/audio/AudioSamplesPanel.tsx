@@ -12,6 +12,7 @@ interface AudioSamplesPanelProps {
   mappings: MidiMapping[];
   onSampleUpload: (e: React.ChangeEvent<HTMLInputElement>) => void;
   onSampleReplace?: (name: string, file: File) => void;
+  onSampleDelete?: (name: string) => void;
   setAssignMode: (
     mode: { type: "scene" | "sample"; value: string } | null
   ) => void;
@@ -28,6 +29,7 @@ export const AudioSamplesPanel: React.FC<AudioSamplesPanelProps> = ({
   mappings,
   onSampleUpload,
   onSampleReplace,
+  onSampleDelete,
   setAssignMode,
   sampleEditMode,
   setSampleEditMode,
@@ -82,6 +84,9 @@ export const AudioSamplesPanel: React.FC<AudioSamplesPanelProps> = ({
                   }
                 }}
                 missing={sample.missing}
+                onDelete={
+                  onSampleDelete ? () => onSampleDelete(sample.name) : undefined
+                }
               >
                 <span className="truncate max-w-full block text-left w-full">
                   {sample.file.name}

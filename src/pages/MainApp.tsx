@@ -78,6 +78,7 @@ export const MainApp: React.FC = () => {
     samples,
     addSample,
     replaceSample,
+    removeSample,
     playSample,
     pauseSample,
     stopSample,
@@ -149,6 +150,7 @@ export const MainApp: React.FC = () => {
                 mappings={mappings}
                 onSampleUpload={handleSampleUpload}
                 onSampleReplace={replaceSample}
+                onSampleDelete={removeSample}
                 setAssignMode={setAssignMode}
                 sampleEditMode={sampleEditMode}
                 setSampleEditMode={setSampleEditMode}
