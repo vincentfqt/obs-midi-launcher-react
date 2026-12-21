@@ -1,40 +1,39 @@
-import { useCallback, useEffect, useState } from "react";
-import {
-  getAllMappings,
-  addOrUpdateMapping,
-  deleteMapping,
-} from "../../libs/midiMappingDbClient";
-import type { MidiMapping } from "../../libs/midiMappingDbClient";
+import { useCallback, useEffect, useRef, useState } from "react";
+import { getAllMappings, MAPPING_STORAGE_KEY } from "../../libs/midiMappingDbClient";
+import type { Assignment } from "../../features/control-room/controlRoomTypes";
 
 export function useMidiMappings() {
-  const [mappings, setMappings] = useState<MidiMapping[]>([]);
+  const [assignments, setAssignments] = useState<Assignment[]>([]);
   const [loading, setLoading] = useState(true);
+  const [error, setError] = useState("");
+  const refreshVersion = useRef(0);
+  const invalidateRefresh = useCallback(() => { refreshVersion.current++; }, []);
 
   const refresh = useCallback(async () => {
-    setLoading(true);
-    setMappings(await getAllMappings());
-    setLoading(false);
+    const version = ++refreshVersion.current;
+    try {
+      const current = await getAllMappings();
+      if (version !== refreshVersion.current) return;
+      setAssignments(current);
+      setError("");
+    } catch {
+      if (version === refreshVersion.current) setError("Impossible de charger les assignations enregistrées.");
+    } finally {
+      if (version === refreshVersion.current) setLoading(false);
+    }
   }, []);
 
   useEffect(() => {
-    refresh();
-  }, [refresh]);
+    void refresh();
+    const update = (event: StorageEvent) => {
+      if (event.key === MAPPING_STORAGE_KEY || event.key === null) void refresh();
+    };
+    window.addEventListener("storage", update);
+    return () => {
+      invalidateRefresh();
+      window.removeEventListener("storage", update);
+    };
+  }, [invalidateRefresh, refresh]);
 
-  const saveMapping = useCallback(
-    async (mapping: Omit<MidiMapping, "id"> & { id?: number }) => {
-      await addOrUpdateMapping(mapping);
-      await refresh();
-    },
-    [refresh]
-  );
-
-  const removeMapping = useCallback(
-    async (id: number) => {
-      await deleteMapping(id);
-      await refresh();
-    },
-    [refresh]
-  );
-
-  return { mappings, loading, saveMapping, removeMapping, refresh };
+  return { assignments, loading, error, refresh };
 }

@@ -1,23 +1,22 @@
-import { useEffect, useState } from "react";
+import { useState } from "react";
 
-const OBS_URL_KEY = "obs_url";
-const OBS_PASSWORD_KEY = "obs_password";
+const DEFAULT_URL = "ws://localhost:4455";
+
+function readCredentials() {
+  try {
+    return { url: localStorage.getItem("obs_url") || DEFAULT_URL, password: localStorage.getItem("obs_password") || "" };
+  } catch {
+    return { url: DEFAULT_URL, password: "" };
+  }
+}
 
 export function useObsCredentials() {
-  const [url, setUrl] = useState<string>("");
-  const [password, setPassword] = useState<string>("");
+  const [credentials, setCredentials] = useState(readCredentials);
 
-  useEffect(() => {
-    setUrl(localStorage.getItem(OBS_URL_KEY) || "ws://localhost:4455");
-    setPassword(localStorage.getItem(OBS_PASSWORD_KEY) || "");
-  }, []);
+  function saveCredentials(url: string, password: string) {
+    localStorage.setItem("obs_url", url);
+    localStorage.setItem("obs_password", password);
+  }
 
-  const saveCredentials = (newUrl: string, newPassword: string) => {
-    setUrl(newUrl);
-    setPassword(newPassword);
-    localStorage.setItem(OBS_URL_KEY, newUrl);
-    localStorage.setItem(OBS_PASSWORD_KEY, newPassword);
-  };
-
-  return { url, password, setUrl, setPassword, saveCredentials };
+  return { credentials, setCredentials, saveCredentials };
 }
