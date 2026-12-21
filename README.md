@@ -1,19 +1,19 @@
 # OBS MIDI Launcher React
 
-Ce projet est une application React permettant de contrôler OBS Studio via des messages MIDI. Il facilite l'automatisation de scènes, de sources et d'autres actions dans OBS à l'aide de contrôleurs MIDI.
+OBS MIDI Launcher est une régie React qui permet de changer de scène dans OBS Studio et de lancer des samples audio locaux depuis un contrôleur MIDI.
 
 ## Fonctionnalités
 
-- **Détection et gestion des périphériques MIDI**
-- **Contrôle des scènes et sources OBS**
-- **Interface utilisateur intuitive**
-- **Configuration personnalisable des raccourcis MIDI**
+- Affichage de la scène programme et synchronisation des changements effectués dans OBS.
+- Import de samples audio et commandes de lecture, pause et arrêt accessibles sans connexion OBS.
+- Sélection d’un contrôleur Web MIDI et assignation de notes aux scènes ou aux samples.
+- Gestion des conflits lors d’une réassignation et conservation des assignations dans le navigateur.
 
 ## Prérequis
 
 - [Node.js](https://nodejs.org/) (version recommandée : >= 18)
-- [OBS Studio](https://obsproject.com/) avec le plugin [obs-websocket](https://github.com/obsproject/obs-websocket)
-- Un contrôleur MIDI compatible
+- [OBS Studio](https://obsproject.com/) avec le serveur WebSocket activé pour contrôler les scènes
+- Un navigateur compatible Web MIDI et un contrôleur branché pour les déclenchements MIDI
 
 ## Installation
 
@@ -48,24 +48,26 @@ ou
 pnpm run dev
 ```
 
-L'application sera accessible sur [http://localhost:5173](http://localhost:5173).
+La régie est accessible à l’adresse [http://localhost:5173](http://localhost:5173). Le [mode démonstration](http://localhost:5173/?preview=regie) simule OBS, le MIDI et la lecture audio.
 
 ## Configuration
 
 1. **OBS WebSocket**
 
-- Activez le plugin obs-websocket dans OBS Studio.
+- Activez le serveur WebSocket dans OBS Studio, puis ouvrez le bouton **OBS** dans la barre de la régie.
 - Notez l'adresse et le port (par défaut : `ws://localhost:4455`).
 - Configurez un mot de passe sécurisé dans OBS.
 
 2. **Connexion MIDI**
 
 - Branchez votre contrôleur MIDI.
-- Sélectionnez-le dans l'interface de l'application.
+- Ouvrez **MIDI**, autorisez l’accès, puis sélectionnez le contrôleur.
 
 3. **Assignation des actions**
 
-- A l'aide du bouton d'édition, Associez des notes ou contrôleurs MIDI à des actions OBS (changement de scène, activation de source, etc.).
+- Utilisez l’icône de lien sur une scène ou un sample. Appuyez sur une touche MIDI ou choisissez une note, puis enregistrez.
+- En cas de conflit, l’interface affiche la cible actuelle et demande de confirmer la réassignation. Le panneau **Assignations MIDI** permet aussi de modifier la cible ou de supprimer une assignation.
+- Après rechargement, la liste des samples et ses assignations sont restaurées. Utilisez **Réimporter** pour rattacher le fichier d’un sample à sa fiche.
 
 ## Structure du projet
 
@@ -75,16 +77,10 @@ Voici la structure principale du projet :
 obs-midi-launcher-react/
 ├── public/                  # Fichiers statiques (images, icônes, etc.)
 ├── src/
-│   ├── assets/              # Images et ressources statiques
-│   ├── components/          # Composants React réutilisables
-│   │   ├── audio/           # UI et logique des samples audio
-│   │   ├── mapping/         # UI pour l’édition des mappings MIDI
-│   │   ├── midi/            # UI et logique MIDI (sélection, assignation, table)
-│   │   └── obs/             # UI et logique de connexion/contrôle OBS
-│   ├── hooks/               # Hooks personnalisés (audio, midi, obs, mapping)
-│   ├── libs/                # Fonctions utilitaires (midi, obs, sql.js, etc.)
-│   ├── pages/               # Pages principales de l’application (MainApp)
-│   ├── stores/              # (optionnel) Stores ou contextes globaux
+│   ├── features/
+│   │   └── control-room/    # Régie, panneaux, édition MIDI et démonstration
+│   ├── hooks/               # Sessions OBS et MIDI, lecteur et liste d’assignations
+│   ├── libs/                # Persistance des assignations avec sql.js
 │   ├── types/               # Types TypeScript partagés
 │   ├── App.tsx              # Point d’entrée React
 │   ├── main.tsx             # Bootstrap de l’app
@@ -96,11 +92,7 @@ obs-midi-launcher-react/
 └── ...                      # Autres fichiers de configuration
 ```
 
-- **audio/** : gestion des samples audio, boutons, panel, suppression, etc.
-- **midi/** : sélection du device, assignation, table des mappings.
-- **obs/** : connexion à OBS, gestion des scènes, formulaire de connexion.
-- **hooks/** : toute la logique réutilisable (useAudioSamples, useMidi, etc.).
-- **libs/** : clients utilitaires (obs-websocket, sql.js, etc.).
+Les assignations utilisent la base SQLite locale existante. Si deux anciennes assignations partagent une note, la plus ancienne reste active. L’interface indique le doublon et permet de le modifier ou de le supprimer.
 
 ## Contribuer
 
